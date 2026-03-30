@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoscmic - The Great Hall</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #d4af37; --glow: rgba(212, 175, 55, 0.3); }
+        body { 
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+            color: #eee; font-family: 'Quicksand', sans-serif; min-height: 100vh; margin: 0;
+        }
+        .cinzel { font-family: 'Cinzel Decorative', cursive; }
+        
+        /* Glassmorphism Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 20px var(--glow);
+            border-radius: 20px;
+        }
+
+        /* Sparkle Animation */
+        .bg-sparkle {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1;
+            background-image: radial-gradient(white, rgba(255,255,255,0) 2px);
+            background-size: 100px 100px;
+            animation: stars 10s linear infinite;
+        }
+        @keyframes stars { from { transform: translateY(0); } to { transform: translateY(-100px); } }
+
+        /* House Themes */
+        .theme-Gryffindor { --accent: #ff4d4d; --glow: rgba(255, 77, 77, 0.4); }
+        .theme-Slytherin { --accent: #2ecc71; --glow: rgba(46, 204, 113, 0.4); }
+        .theme-Ravenclaw { --accent: #3498db; --glow: rgba(52, 152, 219, 0.4); }
+        .theme-Hufflepuff { --accent: #f1c40f; --glow: rgba(241, 196, 15, 0.4); }
+
+        .accent-text { color: var(--accent); text-shadow: 0 0 10px var(--glow); }
+        .accent-border { border-color: var(--accent); }
+        .accent-bg { background: var(--accent); }
+
+        input, select, textarea { 
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); 
+            color: white; border-radius: 8px; padding: 8px; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 10px var(--glow); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+    <div class="bg-sparkle"></div>
+
+    <div id="page-login" class="w-full max-w-md text-center py-10">
+        <h1 class="cinzel text-6xl mb-2 accent-text">HOSCMIC</h1>
+        <p class="italic opacity-60 mb-10 tracking-[0.3em] uppercase text-xs">Witchcraft & Wizardry</p>
+        <div class="glass p-8">
+            <h2 class="cinzel text-lg mb-6">Who approaches the Great Hall?</h2>
+            <input id="in-username" type="text" placeholder="Firstname_Lastname" class="w-full mb-6 text-center text-lg">
+            <button onclick="startCeremony()" class="w-full py-4 accent-bg text-black font-bold cinzel rounded-xl hover:scale-105 transition shadow-lg uppercase">Start Sorting Hat</button>
+        </div>
+    </div>
+
+    <div id="page-quiz" class="hidden w-full max-w-2xl">
+        <div class="glass p-10 relative">
+            <div id="quiz-progress" class="text-[10px] uppercase tracking-widest opacity-50 mb-4">Question 1 of 7</div>
+            <h2 id="q-text" class="text-3xl cinzel mb-10 leading-relaxed text-center">...</h2>
+            <div id="q-options" class="grid grid-cols-1 gap-4"></div>
+        </div>
+    </div>
+
+    <div id="page-profile" class="hidden w-full max-w-4xl animate-fade-in">
+        <div class="flex justify-between items-center mb-6 px-4">
+            <h2 class="cinzel text-2xl accent-text tracking-widest">STUDENT ID</h2>
+            <button onclick="mischiefManaged()" class="text-[10px] uppercase opacity-40 hover:opacity-100 italic">Mischief Managed</button>
+        </div>
+
+        <div class="glass overflow-hidden border-2 accent-border shadow-[0_0_40px_rgba(0,0,0,0.7)]">
+            <div class="p-8 md:p-12 border-b border-white/10 flex flex-col md:flex-row gap-10 items-center bg-white/[0.01]">
+                <div class="relative group cursor-pointer" onclick="document.getElementById('file-input').click()">
+                    <div class="w-44 h-44 rounded-full border-4 accent-border overflow-hidden bg-black shadow-[0_0_30px_var(--glow)] transition duration-500 group-hover:rotate-3">
+                        <img id="p-img" src="" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition">
+                            <span class="text-2xl">📷</span>
+                            <span class="text-[8px] font-bold uppercase mt-1">Update Photo</span>
+                        </div>
+                    </div>
+                    <div id="p-emblem" class="absolute -bottom-2 -right-2 w-16 h-16 rounded-full bg-black border-4 accent-border flex items-center justify-center text-4xl shadow-2xl"></div>
+                    <input type="file" id="file-input" class="hidden" accept="image/*" onchange="handlePhoto(this)">
+                </div>
+
+                <div class="flex-1 text-center md:text-left">
+                    <div class="flex flex-col md:flex-row items-center gap-4">
+                        <h1 id="p-username" class="cinzel text-5xl font-bold tracking-tighter">NAME</h1>
+                        <input id="in-title" type="text" placeholder="Title (e.g. Prefect)" class="text-[10px] uppercase tracking-widest accent-text py-1 px-3 bg-white/5 border-white/20 rounded-full" onchange="saveData()">
+                    </div>
+                    <p id="p-house" class="accent-text cinzel text-2xl tracking-[0.4em] uppercase mt-2">HOUSE</p>
+                    <textarea id="in-bio" class="w-full mt-4 bg-transparent border-none p-0 text-white/60 italic resize-none text-sm" placeholder="Write your magic bio here..." onchange="saveData()"></textarea>
+                </div>
+            </div>
+
+            <div class="p-8 md:p-12 grid grid-cols-1 md:grid-cols-3 gap-10 bg-black/20">
+                <div class="space-y-4">
+                    <h3 class="cinzel accent-text border-b border-white/10 pb-2 uppercase text-sm tracking-widest">Academic Info</h3>
+                    <div><label class="text-[10px] uppercase opacity-40 block mb-1">Generasi</label> 
+                        <input id="in-gen" type="text" placeholder="e.g. Gen 1" class="w-full text-xs" onchange="saveData()"></div>
+                    <div><label class="text-[10px] uppercase opacity-40 block mb-1">Favorite Subject</label>
+                        <select id="in-sub" class="w-full text-xs" onchange="saveData()">
+                            <option>Potions</option><option>Charms</option><option>D.A.D.A</option><option>History of Magic</option><option>Transfiguration</option><option>Herbology</option><option>Astronomy</option>
+                        </select></div>
+                </div>
+                <div class="space-y-4">
+                    <h3 class="cinzel accent-text border-b border-white/10 pb-2 uppercase text-sm tracking-widest">Student Records</h3>
+                    <div><label class="text-[10px] uppercase opacity-40 block mb-1">Birthday</label> 
+                        <input id="in-birth" type="date" class="w-full text-xs" onchange="saveData()"></div>
+                    <div><label class="text-[10px] uppercase opacity-40 block mb-1">Enrollment Date</label>
+                        <p id="p-enroll" class="text-xs pt-1 opacity-80 font-mono">--/--/--</p></div>
+                </div>
+                <div class="space-y-4 text-center">
+                    <h3 class="cinzel accent-text border-b border-white/10 pb-2 uppercase text-sm tracking-widest">Point & Status</h3>
+                    <div class="bg-white/5 p-4 rounded-2xl border border-white/10 shadow-inner">
+                        <p class="text-[10px] uppercase opacity-40">House Points</p>
+                        <p class="text-5xl font-bold accent-text cinzel mt-1">150</p>
+                    </div>
+                    <div class="flex items-center justify-center gap-2 text-[10px] uppercase tracking-widest font-bold text-green-400">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> Active Student
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "You find a mysterious box. What do you hope is inside?", options: { "Gryffindor": "A legendary sword", "Slytherin": "A secret to power", "Ravenclaw": "A rare ancient book", "Hufflepuff": "A gift for a friend" }},
+            { q: "Which path do you take in the Forbidden Forest?", options: { "Gryffindor": "The dangerous climb", "Slytherin": "The shortcut with a catch", "Ravenclaw": "The path with rare symbols", "Hufflepuff": "The safe, sunlit path" }},
+            { q: "How do you want to be remembered after Hogwarts?", options: { "Gryffindor": "As a hero", "Slytherin": "As a great leader", "Ravenclaw": "As a wise scholar", "Hufflepuff": "As a loyal friend" }},
+            { q: "A troll is attacking! Your first instinct is to...", options: { "Gryffindor": "Fight head-on!", "Slytherin": "Let someone else handle it", "Ravenclaw": "Find its weakness", "Hufflepuff": "Protect the younger students" }},
+            { q: "Which element calls to your soul?", options: { "Gryffindor": "Roaring Fire", "Slytherin": "Deep Dark Water", "Ravenclaw": "Clear Blue Air", "Hufflepuff": "Firm Rich Earth" }},
+            { q: "What is your favorite type of magic?", options: { "Gryffindor": "Combat Spells", "Slytherin": "Dark Arts/Manipulation", "Ravenclaw": "Ancient Runes/Theory", "Hufflepuff": "Healing/Charms" }},
+            { q: "Pick a legendary creature companion:", options: { "Gryffindor": "Phoenix", "Slytherin": "Basilisk", "Ravenclaw": "Sphinx", "Hufflepuff": "Niffler" }}
+        ];
+
+        let scores = { "Gryffindor": 0, "Slytherin": 0, "Ravenclaw": 0, "Hufflepuff": 0 };
+        let currentQ = 0;
+
+        window.onload = () => {
+            const data = JSON.parse(localStorage.getItem('hoscmic_user'));
+            if(data) renderProfile(data);
+        };
+
+        function startCeremony() {
+            const name = document.getElementById('in-username').value;
+            if(!name) return alert("Enter your wizard name!");
+            localStorage.setItem('tmp_name', name);
+            document.getElementById('page-login').classList.add('hidden');
+            document.getElementById('page-quiz').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if(currentQ >= questions.length) return finalize();
+            document.getElementById('quiz-progress').innerText = `Question ${currentQ + 1} of 7`;
+            const q = questions[currentQ];
+            document.getElementById('q-text').innerText = q.q;
+            const container = document.getElementById('q-options');
+            container.innerHTML = '';
+            Object.entries(q.options).forEach(([house, text]) => {
+                const btn = document.createElement('button');
+                btn.className = "p-5 glass hover:accent-bg hover:text-black transition cinzel text-sm uppercase tracking-widest text-left";
+                btn.innerText = text;
+                btn.onclick = () => { scores[house]++; currentQ++; loadQuestion(); };
+                container.appendChild(btn);
+            });
+        }
+
+        function finalize() {
+            const house = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+            const user = {
+                username: localStorage.getItem('tmp_name'),
+                house: house,
+                gen: 'Generation 1',
+                sub: 'Potions',
+                birth: '',
+                bio: 'Write your magic bio here...',
+                title: 'STUDENT',
+                enroll: new Date().toLocaleDateString(),
+                photo: null
+            };
+            localStorage.setItem('hoscmic_user', JSON.stringify(user));
+            renderProfile(user);
+        }
+
+        function renderProfile(user) {
+            document.body.className = `flex flex-col items-center justify-center p-4 theme-${user.house}`;
+            document.getElementById('page-login').classList.add('hidden');
+            document.getElementById('page-quiz').classList.add('hidden');
+            document.getElementById('page-profile').classList.remove('hidden');
+
+            document.getElementById('p-username').innerText = user.username;
+            document.getElementById('p-house').innerText = user.house;
+            document.getElementById('p-enroll').innerText = user.enroll;
+            document.getElementById('in-gen').value = user.gen;
+            document.getElementById('in-sub').value = user.sub;
+            document.getElementById('in-birth').value = user.birth;
+            document.getElementById('in-bio').value = user.bio;
+            document.getElementById('in-title').value = user.title;
+
+            const emblems = {"Gryffindor":"🦁","Slytherin":"🐍","Ravenclaw":"🦅","Hufflepuff":"🦡"};
+            document.getElementById('p-emblem').innerText = emblems[user.house];
+            
+            if(user.photo) document.getElementById('p-img').src = user.photo;
+            else document.getElementById('p-img').src = `https://api.dicebear.com/8.x/shapes/svg?seed=${user.house}`;
+        }
+
+        function handlePhoto(input) {
+            const file = input.files[0];
+            if(!file) return;
+            if(file.size > 900000) return alert("File too big (Max 900KB)!");
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const photo = e.target.result;
+                document.getElementById('p-img').src = photo;
+                const user = JSON.parse(localStorage.getItem('hoscmic_user'));
+                user.photo = photo;
+                localStorage.setItem('hoscmic_user', JSON.stringify(user));
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveData() {
+            const user = JSON.parse(localStorage.getItem('hoscmic_user'));
+            user.gen = document.getElementById('in-gen').value;
+            user.sub = document.getElementById('in-sub').value;
+            user.birth = document.getElementById('in-birth').value;
+            user.bio = document.getElementById('in-bio').value;
+            user.title = document.getElementById('in-title').value;
+            localStorage.setItem('hoscmic_user', JSON.stringify(user));
+        }
+
+        function mischiefManaged() {
+            if(confirm("Mischief Managed? This will reset your profile data.")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
